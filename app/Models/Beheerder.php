@@ -14,7 +14,7 @@ class Beheerder extends User
     protected static function booted(): void
     {
         parent::booted();
-        static::creating(function (Beheerder $administrator): void {
+        static::creating(function (Admin $administrator): void {
             $administrator->name = $administrator->naam ?: $administrator->name;
             $administrator->role = 'admin';
             if (! $administrator->email) {

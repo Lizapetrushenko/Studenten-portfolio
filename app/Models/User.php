@@ -116,7 +116,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public const TEST_ROLES = [
         'student' => 'Student',
         'teacher' => 'Docent',
-        'admin' => 'Beheerder',
+        'admin' => 'Admin',
     ];
 
     public function canSwitchTestRole(): bool
