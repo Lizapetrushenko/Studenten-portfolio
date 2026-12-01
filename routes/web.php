@@ -17,6 +17,12 @@ Route::get('/screens', function () {
     return view('screens.index');
 })->name('screens.index');
 
+Route::get('/api-test', function () {
+    abort_unless(config('app.env') === 'local', 404);
+
+    return view('api-test');
+})->name('api.test');
+
 Route::get('/dashboard', function () {
     return match (auth()->user()->role) {
         'admin' => redirect()->route('admin.dashboard'),
