@@ -141,9 +141,9 @@
                                 
                                 <div class="file-edit">
                                     @if($item->status === 'akkoord' || $portfolioLocked || $submitOnly)
-                                    <strong>{{ $item->status === 'akkoord' ? 'Bestand vergrendeld na akkoord' : 'Portfolio is vergrendeld voor wijzigingen' }}</strong>
+                                    <strong>{{ $item->status === 'akkoord' ? 'Goedgekeurd: alleen inzien en downloaden. Verwijderen en vervangen is niet mogelijk.' : 'Portfolio is vergrendeld voor wijzigingen' }}</strong>
                                     @else
-                                            <label>PDF-bestand wijzigen <span>(niet verplicht)</span><input type="file" name="file" accept=".pdf,application/pdf"></label>
+                                            <label>Bewijsbestand wijzigen <span>(PDF, DOCX of TXT; niet verplicht)</span><input type="file" name="file" accept=".pdf,.docx,.txt,application/pdf,text/plain"></label>
                                     @endif
                                     @if($item->file_path)
                                         @php($savedFileDisk = \Illuminate\Support\Facades\Storage::disk('local')->exists($item->file_path) ? 'local' : 'public')
@@ -198,7 +198,7 @@
                                     </select></label>
                                 <p class="evidence-idea-visibility" x-cloak x-show="newEvidenceStatus === 'idee'">Je docent kan dit bewijsstuk en je notitie niet zien zolang de status op Idee staat. Kies ‘Ingeleverd’ wanneer je het wilt delen.</p>
                                 <label>Notitie / idee<textarea name="note" rows="2" placeholder="Schrijf hier je idee of notitie..."></textarea></label>
-                                <label>PDF-bestand<input type="file" name="file" accept=".pdf,application/pdf"></label>
+                                <label>Bewijsbestand <span>(PDF, DOCX of TXT)</span><input type="file" name="file" accept=".pdf,.docx,.txt,application/pdf,text/plain"></label>
                                 <button class="button tiny-button" type="submit">Bewijsstuk toevoegen</button>
                             </form>
                             @endif
@@ -227,4 +227,5 @@
 
         </div>
     </div>
+    @include('components.portfolio-chat')
 </x-app-layout>

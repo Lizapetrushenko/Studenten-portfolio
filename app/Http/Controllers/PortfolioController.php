@@ -107,7 +107,7 @@ class PortfolioController extends Controller
             $portfolio = $student->portfolios()->create([...$validated, 'study' => $student->study_type]);
         }
 
-        return back()->with('status', 'Portfolio opgeslagen.');
+        return redirect()->route('dashboard')->with('status', 'Portfolio opgeslagen.');
     }
 
     public function storeEvidence(Request $request): RedirectResponse
@@ -123,7 +123,7 @@ class PortfolioController extends Controller
             'description' => ['nullable', 'string', 'max:1000'],
             'submitted_where' => ['nullable', 'string', 'max:255'],
             'url' => ['nullable', 'url', 'max:500'],
-            'file' => ['nullable', 'file', 'mimes:pdf', 'max:5120'],
+            'file' => ['nullable', 'file', 'mimes:pdf,docx,txt', 'max:5120'],
         ]);
         abort_unless($request->user()->groups()->whereNull('lifecycle_status')->whereHas('workProcesses', fn ($query) => $query->where('number', $validated['work_process']))->exists(), 422, 'Dit werkproces hoort niet bij jouw groep.');
 
@@ -147,7 +147,7 @@ class PortfolioController extends Controller
             throw $exception;
         }
 
-        return back()->with('status', 'Bewijsstuk toegevoegd.');
+        return redirect()->route('dashboard')->with('status', 'Bewijsstuk toegevoegd.');
     }
 
     public function updateEvidence(Request $request, Evidence $evidence): RedirectResponse
@@ -161,7 +161,7 @@ class PortfolioController extends Controller
             'submitted_where' => ['nullable', 'string', 'max:255'],
             'status' => ['required', \Illuminate\Validation\Rule::in(array_merge(['idee', 'bezig', 'ingeleverd'], in_array($evidence->status, ['niet akkoord'], true) ? [$evidence->status] : []))],
             'is_completed' => ['nullable', 'boolean'],
-            'file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx', 'max:5120'],
+            'file' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx,txt', 'max:5120'],
         ]);
         $oldFilePath = $evidence->file_path;
         $storedPath = null;
@@ -191,7 +191,7 @@ class PortfolioController extends Controller
             Storage::disk('public')->delete($oldFilePath);
         }
 
-        return back()->with('status', 'Bewijsplan opgeslagen.');
+        return redirect()->route('dashboard')->with('status', 'Bewijsplan opgeslagen.');
     }
 
     public function destroyIdea(Request $request, Evidence $evidence): RedirectResponse
@@ -200,7 +200,7 @@ class PortfolioController extends Controller
         abort_if($request->user()->portfolioIsLocked() || $request->user()->canOnlySubmitEvidence() || $evidence->status === 'akkoord', 403);
         $evidence->update(['idea' => null]);
 
-        return back()->with('status', 'Idee verwijderd.');
+        return redirect()->route('dashboard')->with('status', 'Idee verwijderd.');
     }
 
     public function downloadEvidence(Request $request, Evidence $evidence)
@@ -241,7 +241,7 @@ class PortfolioController extends Controller
             Storage::disk('public')->delete($evidence->file_path);
             $evidence->update(['file_path' => null, 'original_file_name' => null]);
         }
-        return back()->with('status', 'Bestand verwijderd.');
+        return redirect()->route('dashboard')->with('status', 'Bestand verwijderd.');
     }
 
     public function destroyEvidence(Request $request, Evidence $evidence): RedirectResponse
@@ -254,7 +254,7 @@ class PortfolioController extends Controller
         }
         $evidence->delete();
 
-        return back()->with('status', 'Bewijsstuk verwijderd.');
+        return redirect()->route('dashboard')->with('status', 'Bewijsstuk verwijderd.');
     }
 
     public function destroy(Request $request, Portfolio $portfolio): RedirectResponse

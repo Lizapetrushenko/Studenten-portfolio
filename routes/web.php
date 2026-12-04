@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\PortfolioController;
+use App\Http\Controllers\PortfolioChatController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\TokenAuthController;
 use App\Http\Controllers\MfaController;
@@ -99,6 +100,7 @@ Route::middleware(['auth', 'verified', 'role:teacher'])->prefix('docent')->name(
 });
 
 Route::middleware(['auth', 'verified', 'role:student'])->group(function () {
+    Route::post('/portfolio/chat', [PortfolioChatController::class, 'send'])->name('portfolio-chat.send');
     Route::post('/portfolio', [PortfolioController::class, 'store'])->name('portfolio.store');
     Route::delete('/portfolio/{portfolio}', [PortfolioController::class, 'destroy'])->name('portfolio.destroy');
     Route::post('/portfolio/evidence', [PortfolioController::class, 'storeEvidence'])->name('evidence.store');
