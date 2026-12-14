@@ -2573,3 +2573,67 @@ select:focus {
     border-color: #f1841c;
     color: #fff;
 }
+.portfolio-ai-fab {
+    position: fixed;
+    z-index: 40;
+    right: max(24px, env(safe-area-inset-right));
+    bottom: max(24px, env(safe-area-inset-bottom));
+    display: grid;
+    width: 68px;
+    height: 62px;
+    place-items: center;
+    border: 0;
+    border-radius: 21px 21px 21px 9px;
+    padding: 0;
+    background: #302673;
+    color: #fff;
+    box-shadow: 0 5px 16px rgb(25 20 73 / 28%);
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+.portfolio-ai-fab::after { position: absolute; right: 7px; bottom: -7px; width: 17px; height: 17px; background: #302673; content: ""; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+.portfolio-ai-fab svg { width: 43px; height: 43px; }
+.portfolio-ai-fab:hover { transform: translateY(-3px); background: #241b60; box-shadow: 0 8px 20px rgb(25 20 73 / 32%); }
+.portfolio-ai-fab:hover::after { background: #241b60; }
+.portfolio-ai-fab:focus-visible { outline: 3px solid #f1841c; outline-offset: 4px; }
+.portfolio-ai-chat-backdrop { position: fixed; z-index: 80; inset: 0; display: flex; align-items: flex-start; justify-content: center; padding: max(28px, 7vh) 16px 24px; background: rgb(0 0 0 / 48%); }
+.portfolio-ai-chat-window { display: grid; grid-template-columns: 132px minmax(0, 1fr); width: min(680px, calc(100vw - 32px)); height: min(430px, calc(100vh - 64px)); min-height: 300px; overflow: hidden; border: 1px solid #858585; background: #fff; box-shadow: 0 12px 36px rgb(0 0 0 / 22%); }
+.portfolio-ai-chat-history { overflow-y: auto; border-right: 1px solid #555; color: #222; }
+.portfolio-ai-chat-history h2 { margin: 0; padding: 12px 9px; font-size: .92rem; font-weight: 400; }
+.portfolio-ai-history-item { overflow: hidden; padding: 10px 9px; border-bottom: 1px solid #777; font-size: .84rem; text-overflow: ellipsis; white-space: nowrap; }
+.portfolio-ai-history-empty { padding: 0 9px; color: #777; font-size: .75rem; }
+.portfolio-ai-chat-main { display: grid; min-width: 0; min-height: 0; grid-template-rows: auto minmax(0, 1fr) auto auto; }
+.portfolio-ai-chat-header { display: flex; min-height: 52px; align-items: flex-start; justify-content: flex-end; padding: 9px 13px 0; }
+.portfolio-ai-chat-header > div { margin-right: auto; display: flex; flex-direction: column; font-size: .78rem; }
+.portfolio-ai-chat-header > div strong { font-weight: 500; }
+.portfolio-ai-chat-header > div span { color: #777; font-size: .7rem; }
+.portfolio-ai-chat-close { width: 31px; height: 31px; border: 0; background: transparent; color: #222; cursor: pointer; font-size: 2rem; font-weight: 200; line-height: 1; }
+.portfolio-ai-chat-close:hover { color: #666; }
+.portfolio-ai-chat-close:focus-visible, .portfolio-ai-chat-input-wrap button:focus-visible { outline: 2px solid #302673; outline-offset: 2px; }
+.portfolio-ai-chat-messages { display: flex; min-height: 0; flex-direction: column; gap: 18px; overflow-y: auto; padding: 15px 14px; }
+.portfolio-ai-message { max-width: 82%; padding: 10px 13px; border-radius: 24px; background: #dedede; color: #222; font-size: .94rem; line-height: 1.35; white-space: pre-wrap; overflow-wrap: anywhere; }
+.portfolio-ai-message.is-user { align-self: flex-end; }
+.portfolio-ai-message.is-assistant { align-self: flex-start; }
+.portfolio-ai-chat-error { margin: 0; padding: 4px 14px; color: #a11; font-size: .8rem; }
+.portfolio-ai-chat-compose { padding: 0 13px 12px; }
+.portfolio-ai-chat-options { display: grid; gap: 5px; margin-bottom: 7px; }
+.portfolio-ai-chat-options label { display: flex; align-items: center; gap: 7px; color: #555; font-size: .72rem; }
+.portfolio-ai-chat-options select { min-width: 0; max-width: 74%; border: 0; background: transparent; color: #333; font-size: .75rem; }
+.portfolio-ai-chat-hint { margin: 0; color: #7a4a00; font-size: .72rem; }
+.portfolio-ai-chat-input-wrap { display: flex; min-height: 46px; align-items: center; gap: 8px; border: 1px solid #999; border-radius: 28px; padding: 3px 9px 3px 13px; }
+.portfolio-ai-chat-input-wrap:focus-within { border-color: #302673; box-shadow: 0 0 0 2px rgb(48 38 115 / 13%); }
+.portfolio-ai-chat-input-wrap input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font-size: .96rem; }
+.portfolio-ai-chat-input-wrap input:focus { box-shadow: none; }
+.portfolio-ai-chat-input-wrap button { display: grid; width: 35px; height: 35px; flex: 0 0 35px; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #222; cursor: pointer; }
+.portfolio-ai-chat-input-wrap button:hover { background: #eee; }
+.portfolio-ai-chat-input-wrap svg { width: 26px; height: 26px; }
+@media (max-width: 640px) {
+    .portfolio-ai-fab { right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); width: 60px; height: 56px; }
+    .portfolio-ai-fab svg { width: 39px; height: 39px; }
+    .portfolio-ai-chat-backdrop { align-items: center; padding: 12px; }
+    .portfolio-ai-chat-window { grid-template-columns: 105px minmax(0, 1fr); width: calc(100vw - 24px); height: min(78vh, 560px); }
+    .portfolio-ai-chat-history h2 { padding: 10px 7px; font-size: .78rem; }
+    .portfolio-ai-history-item { padding: 9px 7px; font-size: .72rem; }
+    .portfolio-ai-chat-header > div span { display: none; }
+    .portfolio-ai-message { max-width: 93%; font-size: .88rem; }
+}
