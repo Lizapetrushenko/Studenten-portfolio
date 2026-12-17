@@ -24,6 +24,18 @@ class EmailVerificationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_verification_screen_explains_when_a_link_is_invalid_or_expired(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $this->withoutVite()
+            ->actingAs($user)
+            ->withSession(['status' => 'verification-link-invalid'])
+            ->get('/verify-email')
+            ->assertOk()
+            ->assertSee('De bevestigingslink is ongeldig of verlopen. Vraag hieronder een nieuwe bevestigingslink aan.');
+    }
+
     public function test_email_can_be_verified(): void
     {
         $user = User::factory()->unverified()->create();
@@ -40,7 +52,8 @@ class EmailVerificationTest extends TestCase
 
         Event::assertDispatched(Verified::class);
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
-        $response->assertRedirect(route('dashboard', absolute: false).'?verified=1');
+        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertSessionHas('status', 'email-verified');
     }
 
     public function test_email_is_not_verified_with_invalid_hash(): void
@@ -53,7 +66,44 @@ class EmailVerificationTest extends TestCase
             ['id' => $user->id, 'hash' => sha1('wrong-email')]
         );
 
-        $this->actingAs($user)->get($verificationUrl);
+        $this->actingAs($user)->get($verificationUrl)
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHas('status', 'verification-link-invalid');
+
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_expired_email_verification_link_shows_a_clear_message(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->subMinute(),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        $this->actingAs($user)->get($verificationUrl)
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHas('status', 'verification-link-invalid');
+
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
+
+    public function test_tampered_email_verification_signature_shows_a_clear_message(): void
+    {
+        $user = User::factory()->unverified()->create();
+
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+        $verificationUrl = str_replace('signature=', 'signature=invalid', $verificationUrl);
+
+        $this->actingAs($user)->get($verificationUrl)
+            ->assertRedirect(route('verification.notice'))
+            ->assertSessionHas('status', 'verification-link-invalid');
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }

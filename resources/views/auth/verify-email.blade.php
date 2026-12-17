@@ -3,7 +3,11 @@
         Bedankt voor je registratie. Bevestig je e-mailadres via de link die we hebben gestuurd.
     </div>
 
-    @if (session('status') == 'verification-link-sent')
+    @if (session('status') === 'verification-link-invalid')
+        <div role="alert" aria-live="assertive" class="mt-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            De bevestigingslink is ongeldig of verlopen. Vraag hieronder een nieuwe bevestigingslink aan.
+        </div>
+    @elseif (session('status') === 'verification-link-sent')
         <x-auth-session-status status="verification-link-sent" />
     @endif
 

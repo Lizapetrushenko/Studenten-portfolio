@@ -54,7 +54,7 @@
                 <span class="success-toast-icon" aria-hidden="true">✓</span>
                 <div class="success-toast-message">
                     <strong>Gelukt</strong>
-                    <span>{{ match(session('status')) { 'profile-updated' => 'Profielgegevens succesvol gewijzigd.', 'password-updated' => 'Wachtwoord succesvol gewijzigd.', 'verification-link-sent' => 'Er is een nieuwe bevestigingslink verstuurd.', default => session('status') } }}</span>
+                    <span>{{ match(session('status')) { 'profile-updated' => 'Profielgegevens succesvol gewijzigd.', 'password-updated' => 'Wachtwoord succesvol gewijzigd.', 'verification-link-sent' => 'Er is een nieuwe bevestigingslink verstuurd.', 'email-verified' => 'Je e-mailadres is bevestigd.', default => session('status') } }}</span>
                 </div>
                 <button type="button" class="success-toast-close" aria-label="Melding sluiten" @click="show = false">×</button>
             </div>
