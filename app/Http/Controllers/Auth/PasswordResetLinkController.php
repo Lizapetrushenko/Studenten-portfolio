@@ -83,7 +83,7 @@ class PasswordResetLinkController extends Controller
         $reset = $email ? DB::table('password_reset_tokens')->where('email', $email)->first() : null;
 
         $expiresAt = $reset?->created_at
-            ? Carbon::parse($reset->created_at)->addMinutes(10)
+            ? Carbon::parse($reset->created_at)->addMinutes((int) config('auth.passwords.users.expire', 1440))
             : null;
 
         if (! $reset || ! $expiresAt || now()->isAfter($expiresAt) || ! Hash::check($request->input('code'), $reset->token)) {

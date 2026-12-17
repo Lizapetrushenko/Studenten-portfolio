@@ -7,6 +7,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -48,8 +49,15 @@ class NewPasswordController extends Controller
     {
         $email = $request->session()->get('password_reset_verified_email');
         $verifiedAt = $request->session()->get('password_reset_verified_at');
+        $reset = $email ? DB::table('password_reset_tokens')->where('email', $email)->first() : null;
+        $expiryMinutes = (int) config('auth.passwords.users.expire', 1440);
+        $expiresAt = $reset?->created_at
+            ? Carbon::parse($reset->created_at)->addMinutes($expiryMinutes)
+            : null;
 
-        return $email && $verifiedAt && now()->timestamp - $verifiedAt <= 600
-            && DB::table('password_reset_tokens')->where('email', $email)->exists();
+        return $verifiedAt
+            && now()->timestamp - $verifiedAt <= $expiryMinutes * 60
+            && $expiresAt
+            && ! now()->isAfter($expiresAt);
     }
 }
