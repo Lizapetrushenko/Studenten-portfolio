@@ -13,6 +13,10 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        if (app()->environment('local')) {
+            $this->call(TestAccountSeeder::class);
+        }
+
         $this->call(CoreReferenceDataSeeder::class);
 
         User::firstOrCreate(
