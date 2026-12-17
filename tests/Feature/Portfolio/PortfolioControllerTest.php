@@ -7,6 +7,8 @@ use App\Models\User;
 use App\Support\StudentDocumentCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -37,6 +39,24 @@ class PortfolioControllerTest extends TestCase
         $this->assertCount(0, StudentDocumentCache::portfolioForStudent($student->id)->evidence);
     }
 
+    public function test_student_directory_and_portfolio_cache_values_are_encrypted(): void
+    {
+        $student = User::factory()->create(['role' => 'student', 'name' => 'Private Student']);
+        $portfolio = $student->portfolios()->create(['title' => 'Private Portfolio', 'study' => 'BOL']);
+
+        StudentDocumentCache::portfolioForStudent($student->id);
+        StudentDocumentCache::studentDirectory();
+
+        $encryptedPortfolio = Cache::get("students:{$student->id}:portfolio:encrypted:v1");
+        $encryptedDirectory = Cache::get('students:directory:encrypted:v1');
+        $this->assertIsString($encryptedPortfolio);
+        $this->assertIsString($encryptedDirectory);
+        $this->assertStringNotContainsString('Private Portfolio', $encryptedPortfolio);
+        $this->assertStringNotContainsString('Private Student', $encryptedDirectory);
+        $this->assertSame($portfolio->id, Crypt::decrypt($encryptedPortfolio)['portfolio']->id);
+        $this->assertSame($student->id, Crypt::decrypt($encryptedDirectory)->firstWhere('id', $student->id)->id);
+    }
+
     public function test_student_can_create_and_update_portfolio(): void
     {
         $student = User::factory()->create(['role' => 'student', 'study_type' => 'BOL']);
@@ -46,10 +66,12 @@ class PortfolioControllerTest extends TestCase
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $portfolio = $student->portfolios()->firstOrFail();
+        StudentDocumentCache::portfolioForStudent($student->id);
         $this->post(route('portfolio.store'), [
             'title' => 'Bijgewerkt portfolio', 'bio' => 'Bijgewerkt',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
+        $this->assertDatabaseHas('portfolios', ['id' => $portfolio->id, 'title' => 'Bijgewerkt portfolio']);
         $this->assertSame('Bijgewerkt portfolio', $portfolio->fresh()->title);
         $this->assertSame('Bijgewerkt', $portfolio->fresh()->bio);
     }

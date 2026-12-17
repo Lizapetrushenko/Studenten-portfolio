@@ -46,7 +46,7 @@ class GroupProgressTest extends TestCase
             'category' => 'Project',
             'item_number' => 1,
         ]);
-        $cacheKey = "students:{$student->id}:portfolio";
+        $cacheKey = "students:{$student->id}:portfolio:encrypted:v1";
 
         $this->actingAs($teacher)->get(route('teacher.groups.show', $group))->assertOk();
         $this->assertTrue(Cache::has($cacheKey));

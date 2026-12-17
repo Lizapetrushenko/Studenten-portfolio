@@ -6,14 +6,16 @@ use App\Models\Portfolio;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Crypt;
 
 class StudentDocumentCache
 {
-    private const TTL_MINUTES = 5;
+    private const TTL_MINUTES = 60;
+    private const DIRECTORY_CACHE_KEY = 'students:directory:encrypted:v1';
 
     public static function studentDirectory(): Collection
     {
-        return Cache::remember('students:directory', now()->addMinutes(self::TTL_MINUTES), function () {
+        return self::rememberEncrypted(self::DIRECTORY_CACHE_KEY, function () {
             return User::where('role', 'student')
                 ->with(['groups', 'reviewers'])
                 ->orderBy('last_name')
@@ -24,7 +26,7 @@ class StudentDocumentCache
 
     public static function portfolioForStudent(int $studentId): ?Portfolio
     {
-        $cached = Cache::remember("students:{$studentId}:portfolio", now()->addMinutes(self::TTL_MINUTES), function () use ($studentId) {
+        $cached = self::rememberEncrypted(self::portfolioCacheKey($studentId), function () use ($studentId) {
             return ['portfolio' => Portfolio::with('evidence')->where('user_id', $studentId)->first()];
         });
 
@@ -33,7 +35,7 @@ class StudentDocumentCache
 
     public static function forgetStudentDirectory(): void
     {
-        Cache::forget('students:directory');
+        Cache::forget(self::DIRECTORY_CACHE_KEY);
     }
 
     public static function forgetStudent(int $studentId): void
@@ -44,6 +46,20 @@ class StudentDocumentCache
 
     public static function forgetPortfolio(int $studentId): void
     {
-        Cache::forget("students:{$studentId}:portfolio");
+        Cache::forget(self::portfolioCacheKey($studentId));
+    }
+
+    private static function rememberEncrypted(string $key, callable $query): mixed
+    {
+        $encrypted = Cache::remember($key, now()->addMinutes(self::TTL_MINUTES), function () use ($query) {
+            return Crypt::encrypt($query());
+        });
+
+        return Crypt::decrypt($encrypted);
+    }
+
+    private static function portfolioCacheKey(int $studentId): string
+    {
+        return "students:{$studentId}:portfolio:encrypted:v1";
     }
 }
