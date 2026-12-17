@@ -28,7 +28,7 @@
                                 @php
                                     $account = Auth::user();
                                     $roleName = $account->canSwitchTestRole() ? match ($account->effectiveRole()) {
-                                        'student' => config('test_account.student.name'),
+                                        'student' => ($account->preferred_name || $account->first_name) ? $account->displayName() : config('test_account.student.name'),
                                         'teacher' => config('test_account.teacher_name'),
                                         default => null,
                                     } : null;
