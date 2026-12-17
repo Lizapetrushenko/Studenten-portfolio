@@ -1,7 +1,7 @@
 <x-guest-layout>
     <p class="deltion-kicker">TOKEN-AUTHENTICATIE</p>
     <h1 class="auth-title">Inloggen met token</h1>
-    <p class="auth-subtitle">Maak eerst een token met je accountgegevens, of plak een bestaand token. Een token is 60 minuten geldig.</p>
+    <p class="auth-subtitle">Maak eerst een token met je accountgegevens, of plak een bestaand token. Een token is 24 uur geldig.</p>
     <form method="POST" action="{{ route('token.issue') }}" class="auth-form">@csrf
         <div class="auth-field"><label for="username">Gebruikersnaam of e-mailadres</label><input id="username" name="username" class="auth-input" required></div>
         <div class="auth-field"><label for="token-password">Wachtwoord</label><input id="token-password" name="password" type="password" class="auth-input" required></div>
