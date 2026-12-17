@@ -1,6 +1,9 @@
 <x-app-layout headerTitle="Mijn portfolio">
     @php
         $testStudent = auth()->user()->canSwitchTestRole() && auth()->user()->isStudent() ? config('test_account.student', []) : [];
+        if ($testStudent && (auth()->user()->preferred_name || auth()->user()->first_name)) {
+            $testStudent['name'] = auth()->user()->displayName();
+        }
     @endphp
     <div class="portal-shell portfolio-page">
             <div class="portfolio-sections">

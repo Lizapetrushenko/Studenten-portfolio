@@ -119,12 +119,15 @@ class User extends Authenticatable implements MustVerifyEmail
         'admin' => 'Admin',
     ];
 
+    public const TEST_ACCOUNT_EMAIL = 'testaccount@example.test';
+
     public function canSwitchTestRole(): bool
     {
         return app()->environment('local', 'testing')
             && $this->role === 'test_account'
             && $this->getKey() !== null
-            && (string) $this->getKey() === (string) config('test_account.user_id');
+            && ((string) $this->getKey() === (string) config('test_account.user_id')
+                || (config('test_account.password_hash') && $this->email === self::TEST_ACCOUNT_EMAIL));
     }
 
     public function effectiveRole(): ?string

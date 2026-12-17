@@ -11,6 +11,21 @@ class ProfileTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_student_header_uses_saved_profile_instead_of_test_name(): void
+    {
+        $user = User::factory()->create(['role' => 'test_account']);
+        config(['test_account.user_id' => $user->id, 'test_account.student.name' => 'Bea Bakker']);
+        $this->actingAs($user)->withSession(['test_account.role' => 'student'])
+            ->patch('/profile', [
+                'first_name' => 'Björn',
+                'last_name' => 'Bakker',
+                'preferred_name' => 'Björn',
+            ])->assertSessionHasNoErrors();
+
+        $this->get('/profile')->assertOk()->assertSee('Björn Bakker')->assertDontSee('Bea Bakker');
+        $this->get('/dashboard')->assertOk()->assertSee('Björn Bakker')->assertDontSee('Bea Bakker');
+    }
+
     public function test_profile_page_is_displayed(): void
     {
         $user = User::factory()->create();
