@@ -9,12 +9,12 @@
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
-        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600&display=swap" rel="stylesheet" />
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="deltion-auth">
+    <body class="deltion-auth font-sans {{ request()->routeIs('login') ? 'login-page' : '' }}">
         <header class="deltion-nav auth-nav">
             <a href="{{ url('/') }}" aria-label="Deltion College">
                 <img class="deltion-logo-image" src="{{ asset('images/deltionlogo.webp') }}" alt="Deltion College">

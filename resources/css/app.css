@@ -81,7 +81,6 @@ body {
 
 .deltion-copy h1 {
     color: #ee791b;
-    font-family: Georgia, 'Times New Roman', serif;
     font-size: clamp(3.1rem, 7vw, 6rem);
     font-weight: 400;
     letter-spacing: -.04em;
@@ -160,7 +159,7 @@ body {
 }
 
 .auth-nav {
-    padding: 1.1rem 1.2rem;
+    padding: .35rem 1.2rem;
 }
 
 .auth-main {
@@ -177,7 +176,6 @@ body {
 
 .auth-title {
     color: #302d73;
-    font-family: Georgia, 'Times New Roman', serif;
     font-size: 2.8rem;
     font-weight: 400;
     line-height: 1;
@@ -1967,6 +1965,10 @@ select:focus {
         padding: .8rem 1rem;
     }
 
+    .auth-nav {
+        padding: .35rem 1rem;
+    }
+
     .nav-label {
         font-size: .7rem;
     }
@@ -2572,4 +2574,77 @@ select:focus {
     background: #f1841c;
     border-color: #f1841c;
     color: #fff;
+}
+
+@media (max-height: 800px) {
+    .deltion-auth.login-page .auth-nav {
+        padding: .2rem 1.2rem;
+    }
+
+    .deltion-auth.login-page .auth-main {
+        padding: .25rem .75rem;
+    }
+
+    .deltion-auth.login-page .auth-card {
+        padding: .4rem 1.25rem;
+    }
+
+    .deltion-auth.login-page .auth-title {
+        font-size: 2rem;
+    }
+
+    .deltion-auth.login-page .auth-subtitle {
+        margin: .25rem 0 .35rem;
+    }
+
+    .deltion-auth.login-page .auth-form {
+        gap: .55rem;
+    }
+
+    .deltion-auth.login-page .auth-field {
+        gap: .2rem;
+    }
+
+    .deltion-auth.login-page .auth-input {
+        padding: .5rem .75rem;
+    }
+
+    .deltion-auth.login-page .auth-actions {
+        gap: .6rem;
+    }
+
+    .deltion-auth.login-page .auth-card .oauth-divider {
+        margin-top: .65rem;
+        margin-bottom: .55rem;
+    }
+
+    .deltion-auth.login-page .oauth-buttons {
+        gap: .4rem;
+    }
+
+    .deltion-auth.login-page .oauth-button {
+        height: 42px;
+    }
+
+    .deltion-auth.login-page form > div.mt-4 {
+        margin-top: .1rem;
+    }
+
+    .deltion-auth.login-page form > div > .mt-1 {
+        margin-top: .1rem;
+    }
+
+    .deltion-auth.login-page form input,
+    .deltion-auth.login-page form select {
+        padding: .2rem .65rem;
+    }
+
+    .deltion-auth.login-page .auth-secondary-action {
+        min-height: 36px;
+        padding: .35rem .7rem;
+    }
+
+    .deltion-auth.login-page .register-link {
+        margin-top: .5rem;
+    }
 }

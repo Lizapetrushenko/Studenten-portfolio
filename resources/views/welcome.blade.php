@@ -4,9 +4,11 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Bewijsstukkenplan | Deltion College</title>
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body class="deltion-home">
+    <body class="deltion-home font-sans">
         <header class="deltion-nav">
             <a href="{{ url('/') }}" aria-label="Deltion College">
                 <img class="deltion-logo-image" src="{{ asset('images/deltionlogo.webp') }}" alt="Deltion College">
