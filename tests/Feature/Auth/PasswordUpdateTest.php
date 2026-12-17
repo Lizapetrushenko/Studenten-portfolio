@@ -5,47 +5,47 @@ namespace Tests\Feature\Auth;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Mockery;
 use Tests\TestCase;
 
 class PasswordUpdateTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_password_can_be_updated(): void
+    public function test_password_reset_can_be_requested_without_the_current_password(): void
     {
+        $sentCode = null;
+        Mail::shouldReceive('send')
+            ->once()
+            ->with(
+                'emails.password-reset-code',
+                Mockery::on(function (array $data) use (&$sentCode): bool {
+                    $sentCode = $data['code'] ?? null;
+
+                    return is_string($sentCode) && preg_match('/^\d{6}$/', $sentCode) === 1;
+                }),
+                Mockery::type(\Closure::class),
+            );
+
         $user = User::factory()->create();
 
         $response = $this
             ->actingAs($user)
-            ->from('/profile')
-            ->put('/password', [
-                'current_password' => 'password',
-                'password' => 'new-password',
-                'password_confirmation' => 'new-password',
-            ]);
+            ->post(route('password.reset.email'));
 
-        $response
-            ->assertSessionHasNoErrors()
-            ->assertRedirect('/profile');
+        $response->assertRedirect(route('password.code'));
+        $this->assertGuest();
+        $this->assertSame($user->email, session('password_reset_email'));
+        $this->assertDatabaseHas('password_reset_tokens', ['email' => $user->email]);
 
-        $this->assertTrue(Hash::check('new-password', $user->refresh()->password));
-    }
+        $this->post(route('password.code.verify'), ['code' => $sentCode])
+            ->assertRedirect(route('password.reset'));
+        $this->post(route('password.store'), [
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])->assertRedirect(route('login'));
 
-    public function test_correct_password_must_be_provided_to_update_password(): void
-    {
-        $user = User::factory()->create();
-
-        $response = $this
-            ->actingAs($user)
-            ->from('/profile')
-            ->put('/password', [
-                'current_password' => 'wrong-password',
-                'password' => 'new-password',
-                'password_confirmation' => 'new-password',
-            ]);
-
-        $response
-            ->assertSessionHasErrorsIn('updatePassword', 'current_password')
-            ->assertRedirect('/profile');
+        $this->assertTrue(Hash::check('new-password', $user->fresh()->password));
     }
 }
