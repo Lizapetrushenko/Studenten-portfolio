@@ -15,7 +15,7 @@ class TokenAuthTest extends TestCase
 
     public function test_token_login_page_is_rendered(): void
     {
-        $this->get(route('token.login'))->assertOk()->assertSee('Inloggen met token');
+        $this->get(route('token.login'))->assertOk()->assertSee('Inloggen met token')->assertSee('24 uur');
     }
 
     public function test_api_endpoint_issues_a_signed_jwt_for_valid_credentials(): void
@@ -26,11 +26,12 @@ class TokenAuthTest extends TestCase
 
         $response = $this->postJson(route('token.api.login'), [
             'username' => 'student1', 'password' => 'secret-password',
-        ])->assertOk()->assertJsonPath('verloopt_over', '60 minuten');
+        ])->assertOk()->assertJsonPath('verloopt_over', '24 uur');
 
         $payload = JWT::decode($response->json('token'), new Key(config('app.key'), 'HS256'));
         $this->assertSame($user->id, $payload->sub);
         $this->assertSame(config('app.url'), $payload->iss);
+        $this->assertSame(86400, $payload->exp - $payload->iat);
     }
 
     public function test_api_endpoint_rejects_invalid_credentials_and_missing_fields(): void

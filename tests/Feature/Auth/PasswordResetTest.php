@@ -120,10 +120,31 @@ class PasswordResetTest extends TestCase
             ->assertViewIs('auth.reset-password')
             ->assertSee('Nieuw wachtwoord');
 
-        DB::table('password_reset_tokens')->where('email', $user->email)->update(['created_at' => now()->subMinutes(11)]);
+        DB::table('password_reset_tokens')->where('email', $user->email)->update(['created_at' => now()->subHours(23)]);
+        $this->withSession(['password_reset_email' => $user->email])
+            ->post(route('password.code.verify'), ['code' => '123456'])
+            ->assertRedirect(route('password.reset'));
+
+        DB::table('password_reset_tokens')->where('email', $user->email)->update(['created_at' => now()->subDay()->subMinute()]);
         $this->withSession(['password_reset_email' => $user->email])
             ->post(route('password.code.verify'), ['code' => '123456'])
             ->assertSessionHasErrors('code');
+    }
+
+    public function test_reset_form_expires_after_the_reset_code_expires(): void
+    {
+        $user = User::factory()->create();
+        DB::table('password_reset_tokens')->insert([
+            'email' => $user->email,
+            'token' => Hash::make('123456'),
+            'created_at' => now()->subDay()->subMinute(),
+        ]);
+        $this->withSession([
+            'password_reset_verified_email' => $user->email,
+            'password_reset_verified_at' => now()->subMinutes(5)->timestamp,
+        ]);
+
+        $this->get(route('password.reset'))->assertForbidden();
     }
 
     public function test_reset_code_route_requires_prior_email_submission(): void
